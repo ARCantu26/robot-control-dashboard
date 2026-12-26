@@ -134,6 +134,142 @@ main {
     font-size: 0.75rem;
 }
 
+/*Keyboard Input Window*/
+#controls-modal {
+    position: fixed;
+    z-index: 1000;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #3f3f46;
+    padding: 40px 45px;
+    border-radius: 6px;
+    border: 1px solid #46464e;
+    box-shadow: 0 4px 10px 0 #343434;
+}
+
+#backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background-color: #0000008C;
+}
+
+#controls-modal[hidden] {
+    display: none;
+}
+
+#controls-modal ul {
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+}
+
+#controls-modal ul li {
+    padding: 6px;
+    border-radius: 6px;
+    background-color: #303030;
+}
+
+#controls-help-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid transparent;
+    cursor: pointer;
+    background-color: #97d9f6;
+    color: #0f172a;
+}
+
+#controls-help-btn:hover {
+    transform: translate(-2px);
+    box-shadow: 0 12px 24px #46464e;
+    background-color: #a7d9ee;
+}
+
+#close-controls-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid transparent;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    cursor: pointer;
+    background-color: #ff5959;
+    color: #0f172a;
+}
+
+#close-controls-btn:hover {
+    transform: translate(-2px);
+    box-shadow: 0 12px 24px #46464e;
+    background-color: #ff6565;
+}
+
+@keyframes modalPop {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -45%) scale(0.91);
+    }
+    55% {
+        opacity: 1;
+        transform: translate(-50%, -51.3%) scale(1.03);
+    }
+    75% {
+        transform: translate(-50%, -49.5%) scale(0.99);
+    }
+    88% {
+        transform: translate(-50%, -50.2%) scale(1.01);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes backdropFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+#controls-modal:not([hidden]) {
+    animation: modalPop 300ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #controls-modal:not([hidden]) {
+        animation: none;
+    }
+    #backdrop:not([hidden]) {
+        animation: none;
+    }
+    .Controls button:hover {
+        transform: none;
+    }
+}
+
+#backdrop[hidden] {
+    display: none;
+}
+
+#backdrop:not([hidden]) {
+    animation: backdropFade 180ms ease-out;
+}
+
 /*Responsive Mobile Layout*/
 @media (max-width: 768px) {
     main {

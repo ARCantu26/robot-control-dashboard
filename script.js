@@ -10,6 +10,10 @@ const tempVal = document.getElementById("temp-val");
 const statusVal = document.getElementById("status-text");
 const batteryVal = document.getElementById("battery");
 const resetBtn = document.getElementById("Reset");
+const ctrlHelpBtn = document.getElementById("controls-help-btn");
+const ctrlModal = document.getElementById("controls-modal");
+const closeCtrlBtn = document.getElementById("close-controls-btn");
+const backdrop = document.getElementById("backdrop");
 
 //HARDWARE CONSTANTS & ROBOT STATE
 const MAX_MOTOR_TEMP = 65; //Celsius
@@ -82,6 +86,76 @@ resetBtn.addEventListener("click", () => {
         isEmergencyStopped = false;
         totalDistance = 0;
         updateDashboard("Connected");
+    }
+});
+
+function closeControlsModal() {
+    ctrlModal.hidden = true;
+    backdrop.hidden = true;
+}
+
+ctrlHelpBtn.addEventListener("click", () => {
+    ctrlModal.hidden = false;
+    backdrop.hidden = false;
+});
+
+closeCtrlBtn.addEventListener("click", () => {
+    closeControlsModal();
+});
+
+backdrop.addEventListener("click", () => {
+    closeControlsModal();
+});
+
+//KEYBOARD CONTROLS
+document.addEventListener("keydown", (event) => {
+    if (event.repeat === true) {
+        return;
+    }
+    let KeyLow = event.key.toLowerCase();
+    if (!ctrlModal.hidden) {
+        if (KeyLow === "escape") {
+            closeControlsModal();
+        }
+        return;
+    }
+    if (KeyLow === "escape") {
+        isEmergencyStopped = true;
+        targetSpeed = 0;
+        updateDashboard("EMERGENCY STOP");
+    }
+    else if (KeyLow === "w" || KeyLow === "arrowup") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped) {
+            targetSpeed = 1.5;
+            updateDashboard("Moving Forward");
+        }
+    }
+    else if (KeyLow === "s" || KeyLow === "arrowdown") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped) {
+            targetSpeed = -1.0;
+            updateDashboard("Reversing");
+        }
+    }
+    else if (KeyLow === "a" || KeyLow === "arrowleft") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped) {
+            updateDashboard("Turning Left");
+        }
+    }
+    else if (KeyLow === "d" || KeyLow === "arrowright") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped) {
+            updateDashboard("Turning Right");
+        }
+    }
+    else if (KeyLow === "r") {
+        if (batteryLevel > 0) {
+            isEmergencyStopped = false;
+            totalDistance = 0;
+            updateDashboard("Connected");
+        }
     }
 });
 

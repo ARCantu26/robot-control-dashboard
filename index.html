@@ -12,6 +12,7 @@
         <h1>Robot Dashboard</h1>
         <p>Status: <span id="status-text">X</span></p>
         <p>Battery: <span id="battery">X</span>%</p>
+        <button id="controls-help-btn" aria-label="Show controls" title="Show Keyboard Controls">?</button>
     </header>
     <main>
         <!--Placeholder p for video-->
@@ -36,6 +37,20 @@
             <button id="Reset">Reset System</button>
         </div>
     </main>
+    
+    <div id="backdrop" hidden=""></div>
+    <div id="controls-modal" hidden="">
+        <h2>Keyboard Controls</h2>
+        <ul>
+            <li>W/ArrowUp: Forward</li>
+            <li>S/ArrowDown: Backwards</li>
+            <li>A/ArrowLeft: Left</li>
+            <li>D/ArrowRight: Right</li>
+            <li>Esc: Emergency Stop</li>
+            <li>R: Reset</li>
+        </ul>
+        <button id="close-controls-btn" aria-label="Close controls"  title="Close Controls">X</button>
+    </div>
     <script src="script.js"></script>
 </body>
 </html>
