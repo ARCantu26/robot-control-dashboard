@@ -1,3 +1,4 @@
+/*Base Reset and Theme*/
 * {
     box-sizing: border-box;
     margin: 0;
@@ -10,12 +11,26 @@ body {
     font-family: Arial, sans-serif, system-ui;
 }
 
+/*Header and Status Bar*/
 header {
     border: 1px solid #3f3f46;
     display: flex;
     justify-content: space-between;
     padding: 16px 24px;
     align-items: center;
+}
+
+#status-text {
+    display: inline-block;
+    min-width: 150px; /*Prevents header shift as status changes*/
+}
+
+/*Main Cockpit Grid and Viewport*/
+main {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    padding: 20px;
 }
 
 .Camera {
@@ -28,6 +43,7 @@ header {
     border-radius: 8px;
 }
 
+/*Telemetry Cards*/
 .Telemetry {
     border: 1px solid #3f3f46;
     padding: 16px;
@@ -48,6 +64,7 @@ header {
     font-family: monospace;
 }
 
+/*3x3 Directional Control Pad*/
 .Controls {
     border: 1px solid #3f3f46;
     display: grid;
@@ -108,13 +125,16 @@ header {
     transform: scale(0.96);
 }
 
-main {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 20px;
-    padding: 20px;
+#Reset {
+    grid-row: 3;
+    grid-column: 3;
+    justify-self: end;
+    align-self: end;
+    padding: 6px 10px;
+    font-size: 0.75rem;
 }
 
+/*Responsive Mobile Layout*/
 @media (max-width: 768px) {
     main {
         grid-template-columns: 1fr;

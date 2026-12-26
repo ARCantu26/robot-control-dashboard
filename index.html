@@ -10,8 +10,8 @@
     
     <header>
         <h1>Robot Dashboard</h1>
-        <p>Status: Connected</p>
-        <p>Battery: 85%</p>
+        <p>Status: <span id="status-text">X</span></p>
+        <p>Battery: <span id="battery">X</span>%</p>
     </header>
     <main>
         <!--Placeholder p for video-->
@@ -21,9 +21,9 @@
         <!--Placeholder sensor readings-->
         <div class="Telemetry">
             <ul>
-                <li>Speed: 1.2m/s</li>
-                <li>Motor Temp: 52°C(188°F)</li>
-                <li>Distance: 360 meters</li>
+                <li>Speed:<span id="speed-val"> X</span> m/s</li>
+                <li>Motor Temp: <span id="temp-val">42.0 °C / 107.6 °F</span></li>
+                <li>Distance: <span id="dist-val">X</span> meters</li>
             </ul>
         </div>
         <!--Control Panel-->
@@ -33,7 +33,9 @@
             <button id="Left">Left</button>
             <button id="Right">Right</button>
             <button id="Emergency">Emergency Stop</button>
+            <button id="Reset">Reset System</button>
         </div>
     </main>
+    <script src="script.js"></script>
 </body>
 </html>
