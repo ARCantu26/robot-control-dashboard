@@ -14,17 +14,22 @@ const ctrlHelpBtn = document.getElementById("controls-help-btn");
 const ctrlModal = document.getElementById("controls-modal");
 const closeCtrlBtn = document.getElementById("close-controls-btn");
 const backdrop = document.getElementById("backdrop");
+const compass = document.getElementById("compass");
 
 //HARDWARE CONSTANTS & ROBOT STATE
 const MAX_MOTOR_TEMP = 65; //Celsius
 const AMBIENT_TEMP = 24;
+let isPointerDriving = false;
 
 let currentSpeed = 0; // m/s 
 let targetSpeed = 0;
 let totalDistance = 0; // meters
 let isEmergencyStopped = false;
+let thermLock = false;
 let isConnected = false
 let motorTemp = AMBIENT_TEMP;
+let headingNorth = 0;
+let turnRate = 0; // Negative means left, Positive means right.
 let batteryLevel = 100;
 
 // INITIALIZATION & UI HELPERS
@@ -49,40 +54,111 @@ setTimeout(() => {
 
 //CONTROL PANEL EVENT LISTENERS
 
-forwBtn.addEventListener("click", () => {
-    if (isConnected && !isEmergencyStopped) {
+forwBtn.addEventListener("pointerdown", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = true;
         targetSpeed = 1.5;
         updateDashboard("Moving Forward");
     }
 });
 
-backwBtn.addEventListener("click", () => {
-    if (isConnected && !isEmergencyStopped) {
+forwBtn.addEventListener("pointerup", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        targetSpeed = 0;
+        updateDashboard("Connected");
+    }
+});
+
+forwBtn.addEventListener("pointercancel", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        targetSpeed = 0;
+        updateDashboard("Connected");
+    }
+});
+
+backwBtn.addEventListener("pointerdown", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = true;
         targetSpeed = -1.0;
         updateDashboard("Reversing");
     }
 });
 
-leftBtn.addEventListener("click", () => {
-    if (isConnected && !isEmergencyStopped) {
+backwBtn.addEventListener("pointerup", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        targetSpeed = 0;
+        updateDashboard("Connected");
+    }
+});
+
+backwBtn.addEventListener("pointercancel", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        targetSpeed = 0;
+        updateDashboard("Connected");
+    }
+});
+
+leftBtn.addEventListener("pointerdown", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = true;
+        turnRate = -15;
         updateDashboard("Turning Left");
     }
 });
 
-rightBtn.addEventListener("click", () => {
-    if (isConnected && !isEmergencyStopped) {
+leftBtn.addEventListener("pointerup", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        turnRate = 0;
+        updateDashboard("Connected");
+    }
+});
+
+leftBtn.addEventListener("pointercancel", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        turnRate = 0;
+        updateDashboard("Connected");
+    }
+});
+
+rightBtn.addEventListener("pointerdown", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = true;
+        turnRate = 15;
         updateDashboard("Turning Right");
+    }
+});
+
+rightBtn.addEventListener("pointerup", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        turnRate = 0;
+        updateDashboard("Connected");
+    }
+});
+
+rightBtn.addEventListener("pointercancel", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        isPointerDriving = false;
+        turnRate = 0;
+        updateDashboard("Connected");
     }
 });
 
 emergencyBtn.addEventListener("click", () => {
     isEmergencyStopped = true;
     targetSpeed = 0;
+    turnRate = 0;
     updateDashboard("EMERGENCY STOP");
 });
 
 resetBtn.addEventListener("click", () => {
-    if (batteryLevel > 0) {
+    if (batteryLevel > 0 && !thermLock) {
         isEmergencyStopped = false;
         totalDistance = 0;
         updateDashboard("Connected");
@@ -107,6 +183,15 @@ backdrop.addEventListener("click", () => {
     closeControlsModal();
 });
 
+window.addEventListener("pointerup", () => {
+    if (isConnected && !isEmergencyStopped && !thermLock && isPointerDriving) {
+        isPointerDriving = false;
+        targetSpeed = 0;
+        turnRate = 0;
+        updateDashboard("Connected");
+    }
+});
+
 //KEYBOARD CONTROLS
 document.addEventListener("keydown", (event) => {
     if (event.repeat === true) {
@@ -122,42 +207,82 @@ document.addEventListener("keydown", (event) => {
     if (KeyLow === "escape") {
         isEmergencyStopped = true;
         targetSpeed = 0;
+        turnRate = 0;
         updateDashboard("EMERGENCY STOP");
     }
     else if (KeyLow === "w" || KeyLow === "arrowup") {
         event.preventDefault();
-        if (isConnected && !isEmergencyStopped) {
+        if (isConnected && !isEmergencyStopped && !thermLock) {
             targetSpeed = 1.5;
             updateDashboard("Moving Forward");
         }
     }
     else if (KeyLow === "s" || KeyLow === "arrowdown") {
         event.preventDefault();
-        if (isConnected && !isEmergencyStopped) {
+        if (isConnected && !isEmergencyStopped && !thermLock) {
             targetSpeed = -1.0;
             updateDashboard("Reversing");
         }
     }
     else if (KeyLow === "a" || KeyLow === "arrowleft") {
         event.preventDefault();
-        if (isConnected && !isEmergencyStopped) {
+        if (isConnected && !isEmergencyStopped && !thermLock) {
+            turnRate = -15;
             updateDashboard("Turning Left");
         }
     }
     else if (KeyLow === "d" || KeyLow === "arrowright") {
         event.preventDefault();
-        if (isConnected && !isEmergencyStopped) {
+        if (isConnected && !isEmergencyStopped && !thermLock) {
+            turnRate = 15;
             updateDashboard("Turning Right");
         }
     }
     else if (KeyLow === "r") {
-        if (batteryLevel > 0) {
+        if (batteryLevel > 0 && !thermLock) {
             isEmergencyStopped = false;
             totalDistance = 0;
+            turnRate = 0;
             updateDashboard("Connected");
         }
     }
 });
+
+document.addEventListener("keyup", (event) => {
+    if (event.repeat === true) {
+        return;
+    }
+    let KeyUp = event.key.toLowerCase();
+    if (KeyUp === "w" || KeyUp === "arrowup") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped && !thermLock) {
+            targetSpeed = 0;
+            updateDashboard("Connected");
+        }
+    }
+    else if (KeyUp === "s" || KeyUp === "arrowdown") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped && !thermLock) {
+            targetSpeed = 0;
+            updateDashboard("Connected");
+        }
+    }
+    else if (KeyUp === "a" || KeyUp === "arrowleft") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped && !thermLock) {
+            turnRate = 0;
+            updateDashboard("Connected");
+        }
+    }
+    else if (KeyUp === "d" || KeyUp === "arrowright") {
+        event.preventDefault();
+        if (isConnected && !isEmergencyStopped && !thermLock) {
+            turnRate = 0;
+            updateDashboard("Connected");
+        }
+    }
+});
+
 
 //MAIN TELEMETRY & PHYSICS LOOP (10Hz)
 
@@ -212,6 +337,36 @@ setInterval(() => {
     let tempF = (motorTemp * 9 / 5) + 32;
     tempVal.textContent = `${motorTemp.toFixed(1)} °C / ${tempF.toFixed(1)} °F`;
 
+    if (motorTemp >= MAX_MOTOR_TEMP) {
+        thermLock = true;
+        targetSpeed = 0;
+        updateDashboard("OVERHEATED");
+    }
+
+    if (thermLock === true && motorTemp <= AMBIENT_TEMP) {
+        thermLock = false;
+        if (isConnected && !isEmergencyStopped) {
+            updateDashboard("Connected");
+        }
+    }
+
+    //Heading-Rate
+    if (isConnected && !isEmergencyStopped && !thermLock) {
+        headingNorth += turnRate * 0.1;
+        if (headingNorth >= 360) {
+            headingNorth = headingNorth % 360;
+        }
+        if (headingNorth < 0) {
+            headingNorth = headingNorth % 360;
+            headingNorth += 360;
+        }
+    }
+    else {
+        turnRate = 0;
+    }
+
+    compass.textContent = headingNorth.toFixed(1) + "°";
+
     //Battery Drain & Low-Battery Failsafe
     if (isConnected) {
         if (currentSpeed !== 0) {
@@ -224,6 +379,7 @@ setInterval(() => {
             batteryLevel = 0;
             isConnected = false;
             targetSpeed = 0;
+            turnRate = 0;
             updateDashboard("Low Battery");
         }
         batteryVal.textContent = batteryLevel.toFixed(0);
