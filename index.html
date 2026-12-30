@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Robot Dashboard</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 </head>
 <body>
     
@@ -17,7 +18,13 @@
     <main>
         <!--Placeholder p for video-->
         <div class="Camera">
-            <p>Live Video Feed</p>
+            <a-scene embedded>
+                <a-plane rotation="-90 0 0" position="0 0 0" width="20" height="20" color="#475569"></a-plane>
+                <a-entity id="rover" position="0 0.25 0">
+                    <a-box scale="1.5 1 1" color="#38bdf8"></a-box>
+                    <a-box scale="0.5 0.5 0.5" color="#f97316" position="0 0 -0.5"></a-box>
+                </a-entity>
+            </a-scene>
         </div>
         <!--Placeholder sensor readings-->
         <div class="Telemetry">

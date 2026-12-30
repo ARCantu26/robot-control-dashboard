@@ -15,6 +15,7 @@ const ctrlModal = document.getElementById("controls-modal");
 const closeCtrlBtn = document.getElementById("close-controls-btn");
 const backdrop = document.getElementById("backdrop");
 const compass = document.getElementById("compass");
+const rover = document.getElementById("rover");
 
 //HARDWARE CONSTANTS & ROBOT STATE
 const MAX_MOTOR_TEMP = 65; //Celsius
@@ -322,7 +323,7 @@ setInterval(() => {
 
 
     // Odometer & Thermal Simulation
-    if (currentSpeed !== 0) {
+    if (currentSpeed !== 0 || turnRate !==0) {
         totalDistance += Math.abs(currentSpeed) * 0.1;
         distVal.textContent = totalDistance.toFixed(1);
         if (motorTemp < MAX_MOTOR_TEMP) {
@@ -367,9 +368,13 @@ setInterval(() => {
 
     compass.textContent = headingNorth.toFixed(1) + "°";
 
+    if (rover) {
+        rover.setAttribute("rotation", `${0} ${-headingNorth} ${0}`);
+    }
+
     //Battery Drain & Low-Battery Failsafe
     if (isConnected) {
-        if (currentSpeed !== 0) {
+        if (currentSpeed !== 0 || turnRate !== 0) {
             batteryLevel -= 0.02;
         }
         else {

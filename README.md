@@ -11,7 +11,14 @@ Description: A UI prototype for robotics control and telemetry interface using H
 - 10Hz Telemetry & Physics Loop: Simulates vehicle acceleration/braking inertia, trip odometer tracking, and dynamic motor heating/cooling in °C/°F
 - Safety & Power Management: Includes a 2-second startup connection handshake, high-deceleration Emergency Stop with a dedicated System Reset, and battery drain with a low-battery cutoff at 0%.
 - Keyboard Controls Modal, Dimmed Backdrop Fade-in, click-outside dismissal, Escape-close guard (so emergency stop isn't triggered while help menu is open)
+- Embeded A-Frame scene environment inside viewport with basic synced yaw rotation.
 
 ## Next Steps
 
-- 3D Rover Simulation: Embed an A-Frame scene environment inside the camera viewport to visualize robot movement and obstacle distance based on live control inputs
+- Heading aligned translation: Move the rover across the floor plane so forward/reverse driving follows nose direction
+
+- Camera & framing polish: Add a follow camera or orbit/preset angles so the rover stays centered as it travels away from the origin.
+
+- Environment & obstacle cues: Add landmarks, grid lines, or obstacle markers with distance readouts tied to telemetry.
+
+- Telemetry & controls polish: Add visual indicators for thermal lock/emergency stop states, and persist or expose tuning constants (turn rate, acceleration, drain rates).
