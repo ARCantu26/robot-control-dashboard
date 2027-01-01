@@ -20,6 +20,7 @@ const rover = document.getElementById("rover");
 //HARDWARE CONSTANTS & ROBOT STATE
 const MAX_MOTOR_TEMP = 65; //Celsius
 const AMBIENT_TEMP = 24;
+const CAP_DELTA = 0.05;
 let isPointerDriving = false;
 
 let currentSpeed = 0; // m/s 
@@ -27,11 +28,14 @@ let targetSpeed = 0;
 let totalDistance = 0; // meters
 let isEmergencyStopped = false;
 let thermLock = false;
-let isConnected = false
+let isConnected = false;
 let motorTemp = AMBIENT_TEMP;
 let headingNorth = 0;
 let turnRate = 0; // Negative means left, Positive means right.
 let batteryLevel = 100;
+let floorX = 0;
+let floorZ = 0;
+let lastFrame = 0;
 
 // INITIALIZATION & UI HELPERS
 
@@ -58,7 +62,7 @@ setTimeout(() => {
 forwBtn.addEventListener("pointerdown", () => {
     if (isConnected && !isEmergencyStopped && !thermLock) {
         isPointerDriving = true;
-        targetSpeed = 1.5;
+        targetSpeed = 3;
         updateDashboard("Moving Forward");
     }
 });
@@ -82,7 +86,7 @@ forwBtn.addEventListener("pointercancel", () => {
 backwBtn.addEventListener("pointerdown", () => {
     if (isConnected && !isEmergencyStopped && !thermLock) {
         isPointerDriving = true;
-        targetSpeed = -1.0;
+        targetSpeed = -2;
         updateDashboard("Reversing");
     }
 });
@@ -106,7 +110,7 @@ backwBtn.addEventListener("pointercancel", () => {
 leftBtn.addEventListener("pointerdown", () => {
     if (isConnected && !isEmergencyStopped && !thermLock) {
         isPointerDriving = true;
-        turnRate = -15;
+        turnRate = -60;
         updateDashboard("Turning Left");
     }
 });
@@ -130,7 +134,7 @@ leftBtn.addEventListener("pointercancel", () => {
 rightBtn.addEventListener("pointerdown", () => {
     if (isConnected && !isEmergencyStopped && !thermLock) {
         isPointerDriving = true;
-        turnRate = 15;
+        turnRate = 60;
         updateDashboard("Turning Right");
     }
 });
@@ -162,6 +166,8 @@ resetBtn.addEventListener("click", () => {
     if (batteryLevel > 0 && !thermLock) {
         isEmergencyStopped = false;
         totalDistance = 0;
+        floorX = 0;
+        floorZ = 0;
         updateDashboard("Connected");
     }
 });
@@ -214,28 +220,28 @@ document.addEventListener("keydown", (event) => {
     else if (KeyLow === "w" || KeyLow === "arrowup") {
         event.preventDefault();
         if (isConnected && !isEmergencyStopped && !thermLock) {
-            targetSpeed = 1.5;
+            targetSpeed = 3;
             updateDashboard("Moving Forward");
         }
     }
     else if (KeyLow === "s" || KeyLow === "arrowdown") {
         event.preventDefault();
         if (isConnected && !isEmergencyStopped && !thermLock) {
-            targetSpeed = -1.0;
+            targetSpeed = -2;
             updateDashboard("Reversing");
         }
     }
     else if (KeyLow === "a" || KeyLow === "arrowleft") {
         event.preventDefault();
         if (isConnected && !isEmergencyStopped && !thermLock) {
-            turnRate = -15;
+            turnRate = -60;
             updateDashboard("Turning Left");
         }
     }
     else if (KeyLow === "d" || KeyLow === "arrowright") {
         event.preventDefault();
         if (isConnected && !isEmergencyStopped && !thermLock) {
-            turnRate = 15;
+            turnRate = 60;
             updateDashboard("Turning Right");
         }
     }
@@ -244,6 +250,8 @@ document.addEventListener("keydown", (event) => {
             isEmergencyStopped = false;
             totalDistance = 0;
             turnRate = 0;
+            floorX = 0;
+            floorZ = 0;
             updateDashboard("Connected");
         }
     }
@@ -284,6 +292,50 @@ document.addEventListener("keyup", (event) => {
     }
 });
 
+// 60FPS ANIMATION LOOP
+
+function animateFrame(timestamp) {
+    if (!lastFrame) {
+        lastFrame = timestamp;
+    }
+    else {
+        let deltaTime = (timestamp - lastFrame) / 1000; // seconds
+        deltaTime = Math.min(deltaTime, CAP_DELTA);
+        lastFrame = timestamp;
+
+        //Heading-Rate
+        if (isConnected && !isEmergencyStopped && !thermLock) {
+            headingNorth += turnRate * deltaTime;
+            if (headingNorth >= 360) {
+                headingNorth = headingNorth % 360;
+            }
+            if (headingNorth < 0) {
+                headingNorth = headingNorth % 360;
+                headingNorth += 360;
+            }
+        }
+        else {
+            turnRate = 0;
+        }
+
+        let distTraveled = currentSpeed * deltaTime;
+        let headingRad = headingNorth * Math.PI / 180;
+        floorX += distTraveled * Math.sin(headingRad);
+        floorZ -= distTraveled * Math.cos(headingRad);
+
+
+        compass.textContent = headingNorth.toFixed(1) + "°";
+
+        if (rover) {
+            rover.setAttribute("rotation", `${0} ${-headingNorth} ${0}`);
+            rover.setAttribute("position", `${floorX} 0.25 ${floorZ}`);
+        }
+    }
+    requestAnimationFrame(animateFrame);
+}
+
+requestAnimationFrame(animateFrame);
+
 
 //MAIN TELEMETRY & PHYSICS LOOP (10Hz)
 
@@ -323,7 +375,7 @@ setInterval(() => {
 
 
     // Odometer & Thermal Simulation
-    if (currentSpeed !== 0 || turnRate !==0) {
+    if (currentSpeed !== 0 || turnRate !== 0) {
         totalDistance += Math.abs(currentSpeed) * 0.1;
         distVal.textContent = totalDistance.toFixed(1);
         if (motorTemp < MAX_MOTOR_TEMP) {
@@ -349,27 +401,6 @@ setInterval(() => {
         if (isConnected && !isEmergencyStopped) {
             updateDashboard("Connected");
         }
-    }
-
-    //Heading-Rate
-    if (isConnected && !isEmergencyStopped && !thermLock) {
-        headingNorth += turnRate * 0.1;
-        if (headingNorth >= 360) {
-            headingNorth = headingNorth % 360;
-        }
-        if (headingNorth < 0) {
-            headingNorth = headingNorth % 360;
-            headingNorth += 360;
-        }
-    }
-    else {
-        turnRate = 0;
-    }
-
-    compass.textContent = headingNorth.toFixed(1) + "°";
-
-    if (rover) {
-        rover.setAttribute("rotation", `${0} ${-headingNorth} ${0}`);
     }
 
     //Battery Drain & Low-Battery Failsafe
